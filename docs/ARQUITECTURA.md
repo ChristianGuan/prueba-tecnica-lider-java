@@ -276,6 +276,7 @@ prueba-tecnica/
 │   └── src/main/
 │       ├── java/com/banco/productos/
 │       │   ├── dominio/          Producto, TipoProducto, Moneda, EstadoProducto
+│       │   │   └── excepciones/  errores del negocio
 │       │   ├── aplicacion/       casos de uso
 │       │   │   └── puertos/      RepositorioProductos, PublicadorEventos
 │       │   └── infraestructura/

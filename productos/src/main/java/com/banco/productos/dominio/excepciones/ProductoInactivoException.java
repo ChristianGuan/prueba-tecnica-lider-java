@@ -1,4 +1,4 @@
-package com.banco.productos.dominio;
+package com.banco.productos.dominio.excepciones;
 
 /** El estado del producto no permite la operación, aunque los datos sean válidos. */
 public class ProductoInactivoException extends RuntimeException {

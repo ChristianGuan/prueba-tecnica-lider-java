@@ -1,6 +1,8 @@
-package com.banco.solicitudes.dominio;
+package com.banco.solicitudes.dominio.excepciones;
 
 import java.util.UUID;
+
+import com.banco.solicitudes.dominio.EstadoSolicitud;
 
 /** Solo se aprueba una solicitud pendiente: las aprobadas y las rechazadas ya no cambian. */
 public class SolicitudNoPendienteException extends RuntimeException {

@@ -3,6 +3,9 @@ package com.banco.productos.dominio;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import com.banco.productos.dominio.excepciones.ProductoInactivoException;
+import com.banco.productos.dominio.excepciones.ReglaDeNegocioException;
+
 /**
  * Producto del catálogo. Las reglas se comprueban al construirlo, así que no puede existir
  * un producto inválido. Es inmutable: cada cambio devuelve un producto nuevo.

@@ -5,6 +5,8 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.banco.solicitudes.dominio.excepciones.SolicitudNoPendienteException;
+
 /**
  * Solicitud de un cliente para abrir un producto. Es inmutable: cada cambio devuelve una solicitud nueva.
  * El motivo de rechazo es nulo, salvo en las rechazadas.
