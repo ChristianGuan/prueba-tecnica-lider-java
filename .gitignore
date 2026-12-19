@@ -1,0 +1,12 @@
+# Compilación
+target/
+
+# Configuración local con credenciales
+.env
+
+# Editores y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
