@@ -14,7 +14,7 @@ flowchart LR
 
     subgraph productos[Microservicio de productos]
         papi[API REST :8081]
-        ppub[Publicador del outbox]
+        ppub[Publicador de eventos]
     end
     subgraph solicitudes[Microservicio de solicitudes]
         sapi[API REST :8082]
@@ -31,7 +31,7 @@ flowchart LR
     asesor --> sapi
     sapi -- "REST: consultar producto" --> papi
     papi --> pdb
-    ppub --> pdb
+    papi --> ppub
     ppub -- "producto.desactivado" --> mq
     mq --> scon
     mq -. "tras agotar reintentos" .-> dlq
@@ -89,9 +89,9 @@ Producto:
 ```mermaid
 stateDiagram-v2
     [*] --> ACTIVO: registrar
+    [*] --> INACTIVO: registrar como inactivo
     ACTIVO --> ACTIVO: actualizar
     ACTIVO --> INACTIVO: desactivar (publica evento)
-    INACTIVO --> ACTIVO: reactivar
 ```
 
 Solicitud:
@@ -126,13 +126,6 @@ erDiagram
         timestamptz actualizado_en
         bigint version "bloqueo optimista"
     }
-    EVENTOS_SALIDA {
-        uuid id PK "es el eventoId"
-        varchar tipo
-        jsonb contenido
-        timestamptz creado_en
-        timestamptz publicado_en "nulo si está pendiente"
-    }
     SOLICITUDES {
         uuid id PK
         varchar documento_cliente
@@ -145,11 +138,10 @@ erDiagram
         timestamptz actualizada_en
         bigint version "bloqueo optimista"
     }
-    PRODUCTOS ||..o{ EVENTOS_SALIDA : "genera al desactivarse"
     PRODUCTOS ||..o{ SOLICITUDES : "referencia entre bases distintas"
 ```
 
-`PRODUCTOS` y `EVENTOS_SALIDA` están en la base de productos; `SOLICITUDES`, en la de solicitudes. Las líneas punteadas son relaciones lógicas, no llaves foráneas.
+`PRODUCTOS` está en la base de productos y `SOLICITUDES` en la de solicitudes. La línea punteada es una relación lógica, no una llave foránea.
 
 Restricciones que aplica la base de datos, además del código:
 
@@ -200,21 +192,19 @@ sequenceDiagram
     participant DS as BD solicitudes
 
     A->>P: POST /api/v1/productos/{codigo}/desactivar
-    rect rgb(235, 242, 250)
-        Note over P,DP: Una sola transacción
-        P->>DP: Producto pasa a INACTIVO
-        P->>DP: Guardar evento en EVENTOS_SALIDA
+    P->>DP: Iniciar transacción y marcar INACTIVO
+    P->>R: Publicar producto.desactivado
+    alt RabbitMQ confirma
+        R-->>P: Recibido
+        P->>DP: Confirmar la transacción
+        P-->>A: 204 No Content
+        R->>S: Entregar evento
+        S->>DS: Rechazar las pendientes de ese producto
+        S-->>R: ACK
+    else RabbitMQ no responde
+        P->>DP: Deshacer la transacción
+        P-->>A: 503, el producto sigue activo
     end
-    P-->>A: 204 No Content
-    loop Cada pocos segundos
-        P->>DP: Leer eventos sin publicar
-        P->>R: Publicar producto.desactivado
-        R-->>P: Confirmación del broker
-        P->>DP: Marcar como publicado
-    end
-    R->>S: Entregar evento
-    S->>DS: Rechazar las pendientes de ese producto
-    S-->>R: ACK
 ```
 
 ## Qué pasa si algo falla
@@ -224,7 +214,7 @@ sequenceDiagram
 | Productos no responde al crear una solicitud | No se guarda nada | 503 con un mensaje para intentar más tarde |
 | Productos no responde al aprobar | La solicitud sigue `PENDIENTE` | 503 |
 | Solicitudes está caído | El evento espera en la cola | El catálogo funciona normal |
-| RabbitMQ está caído al desactivar | El evento espera en `EVENTOS_SALIDA` | 204: el producto queda inactivo |
+| RabbitMQ está caído al desactivar | Se deshace el cambio y el producto sigue activo | 503: intente más tarde |
 | El evento llega dos veces | La segunda vez no hay pendientes que cambiar | Nada |
 | El evento no se puede procesar | Reintentos y, si persiste, cola de fallidos | Las solicitudes siguen pendientes; aprobarlas se impide al revalidar |
 | La BD de un servicio está caída | Ese servicio responde error; el otro sigue | 503 en ese servicio |
@@ -246,7 +236,6 @@ Esto cubre también una carrera: productos responde "activo", el producto se des
 Los servicios no guardan estado en memoria, así que se pueden ejecutar varias instancias. Puntos a vigilar:
 
 - Varias instancias de solicitudes se reparten los mensajes de la misma cola.
-- Varias instancias de productos no deben publicar el mismo evento a la vez: se leen con `FOR UPDATE SKIP LOCKED`.
 - La consulta por código es la más usada. El índice único cubre el requisito; una caché es un adicional.
 
 ## Patrones de diseño
@@ -258,14 +247,14 @@ Los que se usan, y el problema que resuelve cada uno:
 | Puertos y adaptadores | Probar las reglas sin base de datos, sin RabbitMQ y sin el otro servicio |
 | Repositorio | El dominio pide y guarda objetos sin conocer SQL ni JPA |
 | DTO | Cambiar el modelo interno sin romper la API |
-| Outbox | No perder el evento si RabbitMQ está caído al desactivar |
-| Consumidor idempotente | El outbox puede entregar el mismo evento más de una vez |
+| Consumidor idempotente | RabbitMQ puede entregar el mismo evento más de una vez |
 | Bloqueo optimista | Un asesor aprueba mientras el evento rechaza la misma solicitud |
 
 Los que se descartaron:
 
 | Patrón | Por qué no hace falta |
 |---|---|
+| Outbox | Cierra el caso poco probable descrito en el [ADR 0005](adr/0005-publicar-antes-de-confirmar.md). Queda como mejora |
 | Saga | No hay una operación repartida entre servicios que haya que deshacer |
 | CQRS | Lecturas y escrituras son pocas y usan el mismo modelo |
 | Event Sourcing | Nadie necesita reconstruir el historial de cambios |
@@ -292,7 +281,7 @@ prueba-tecnica/
 │       │   └── infraestructura/
 │       │       ├── rest/         controladores, DTO, manejo de errores
 │       │       ├── persistencia/ entidades JPA y repositorios
-│       │       ├── mensajeria/   outbox y publicación en RabbitMQ
+│       │       ├── mensajeria/   publicación en RabbitMQ
 │       │       └── configuracion/
 │       └── resources/db/migration/   scripts de Flyway
 └── solicitudes/                  misma estructura

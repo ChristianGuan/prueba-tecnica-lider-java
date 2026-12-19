@@ -8,8 +8,7 @@
 | `GET /api/v1/productos/{codigo}` | Consultar, activo o inactivo | 200 | 404 |
 | `GET /api/v1/productos` | Listar. Filtros: `tipo`, `estado`, `tasaMin`, `tasaMax`, `page`, `size` | 200 | 400 |
 | `PUT /api/v1/productos/{codigo}` | Actualizar | 200 | 400, 404, 409 inactivo, 422 |
-| `POST /api/v1/productos/{codigo}/desactivar` | Desactivar | 204 | 404 |
-| `POST /api/v1/productos/{codigo}/reactivar` | Reactivar | 204 | 404 |
+| `POST /api/v1/productos/{codigo}/desactivar` | Desactivar | 204 | 404, 503 RabbitMQ no responde |
 
 - Sin el filtro `estado`, el listado devuelve solo productos activos.
 - Desactivar un producto ya inactivo responde 204 y no publica otro evento.
@@ -25,15 +24,14 @@ Cuerpo para registrar:
   "descripcion": "Certificado de depósito a término",
   "tasaInteresAnual": 9.5,
   "montoMinimoApertura": 1000000,
-  "moneda": "COP"
+  "moneda": "COP",
+  "estado": "ACTIVO"
 }
 ```
 
-La respuesta agrega `estado`, `creadoEn` y `actualizadoEn`.
+La respuesta agrega `creadoEn` y `actualizadoEn`.
 
-`tipo`: `CUENTA_AHORROS`, `CUENTA_CORRIENTE`, `CDT`, `TARJETA_CREDITO`, `CREDITO_CONSUMO`. `moneda`: `COP`, `USD`.
-
-`codigo`: de 3 a 20 letras mayúsculas, números o guiones.
+`tipo`: `CUENTA_AHORROS`, `CUENTA_CORRIENTE`, `CDT`, `TARJETA_CREDITO`, `CREDITO_CONSUMO`. `moneda`: `COP`, `USD`. `estado`: `ACTIVO`, `INACTIVO`.
 
 ## API de solicitudes (puerto 8082)
 
@@ -116,12 +114,10 @@ Todas las respuestas de error usan el formato estándar `application/problem+jso
 ```json
 {
   "eventoId": "0d9f5b1e-3c1a-4a55-8f0e-0b7c2f4f9c11",
-  "version": 1,
   "codigoProducto": "CDT-001",
   "ocurridoEn": "2026-12-19T15:04:05Z"
 }
 ```
 
 - `eventoId`: identifica el evento para rastrearlo en los logs y reconocer repetidos.
-- `version`: versión del contrato. Agregar campos no la cambia; quitar o renombrar, sí.
-- `ocurridoEn`: momento de la desactivación. Solo se rechazan solicitudes creadas hasta ese instante.
+- `ocurridoEn`: momento de la desactivación, para los logs.
