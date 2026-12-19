@@ -1,0 +1,19 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: productos
+  web:
+    locale: es   # Los mensajes de validación salen siempre en español
+    locale-resolver: fixed
+  datasource:
+    url: ${PRODUCTOS_DB_URL:jdbc:postgresql://localhost:5433/productos}
+    username: ${PRODUCTOS_DB_USER:productos}
+    password: ${PRODUCTOS_DB_PASSWORD:}
+    hikari:
+      connection-timeout: 3000   # Si la base de datos no responde en 3 s, se contesta 503
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway crea las tablas; Hibernate solo comprueba que coincidan

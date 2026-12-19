@@ -150,11 +150,11 @@ No lo pide el documento. Se describe en el README como mejora: reactivar product
 
 | Requisito | Diseño | Criterios | Estado |
 |---|---|---|---|
-| RF-P1, RN-1, RN-2, RN-3 | API de productos, modelo de datos | CA-01 a CA-06 | Pendiente |
-| RF-P2, RNF-1 | Índice único en `codigo` | CA-23 | Pendiente |
-| RF-P3 | API de productos | CA-08, CA-09 | Pendiente |
-| RF-P4, RN-4 | Estados del producto | CA-06, CA-07 | Pendiente |
-| RF-P5 | Estados del producto | CA-08, CA-19 | Pendiente |
+| RF-P1, RN-1, RN-2, RN-3 | API de productos, modelo de datos | CA-01 a CA-06 | Hecho |
+| RF-P2, RNF-1 | Índice único en `codigo` | CA-23 | Hecho |
+| RF-P3 | API de productos | CA-08, CA-09 | Hecho |
+| RF-P4, RN-4 | Estados del producto | CA-06, CA-07 | Hecho |
+| RF-P5 | Estados del producto | CA-08, CA-19 | En curso: falta el evento |
 | RF-S1, RF-C1 | Secuencia de creación, [ADR 0003](adr/0003-rest-sincrono-con-restclient.md) | CA-10 a CA-12 | Pendiente |
 | RF-S2 | Estados de la solicitud | CA-16 a CA-18 | Pendiente |
 | RF-S3, RF-S4 | API de solicitudes | CA-10, CA-14 | Pendiente |
@@ -162,7 +162,7 @@ No lo pide el documento. Se describe en el README como mejora: reactivar product
 | RN-5 | Índice único parcial | CA-14, CA-15 | Pendiente |
 | RNF-2 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md) | CA-13, CA-18 | Pendiente |
 | RNF-3, RT-6 | Docker Compose | CA-22 | Pendiente |
-| RNF-4 | Formato de errores en [CONTRATOS.md](CONTRATOS.md#errores) | CA-04, CA-13 | Pendiente |
+| RNF-4 | Formato de errores en [CONTRATOS.md](CONTRATOS.md#errores) | CA-04, CA-13 | En curso: falta solicitudes |
 | RNF-5, EN-3 | `.env.example` | Revisión antes de entregar | Pendiente |
 | RT-1 a RT-5 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md), [0004](adr/0004-rabbitmq-para-eventos.md) y [0007](adr/0007-versiones.md) | Compilación y pruebas | Pendiente |
 | EN-1 | Este repositorio | Revisión antes de entregar | En curso |

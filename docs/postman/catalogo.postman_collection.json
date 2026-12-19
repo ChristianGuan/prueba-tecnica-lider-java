@@ -1,0 +1,957 @@
+{
+  "info": {
+    "name": "Catálogo de productos financieros",
+    "description": "Ejecute las carpetas en orden: la primera petición crea el código que usan las demás. El número al final de cada nombre es el código HTTP esperado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "productosUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "cdt",
+      "value": "CDT-001"
+    },
+    {
+      "key": "ahorros",
+      "value": "AHO-001"
+    },
+    {
+      "key": "tarjeta",
+      "value": "TAR-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "1. Registrar",
+          "item": [
+            {
+              "name": "Registrar un CDT en pesos → 201",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Códigos nuevos cada vez, para poder repetir la colección sin chocar con los anteriores.",
+                      "const sufijo = Date.now().toString().slice(-8);",
+                      "pm.collectionVariables.set('cdt', 'CDT-' + sufijo);",
+                      "pm.collectionVariables.set('ahorros', 'AHO-' + sufijo);",
+                      "pm.collectionVariables.set('tarjeta', 'TAR-' + sufijo);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Devuelve el producto activo', () => pm.expect(pm.response.json().estado).to.eql('ACTIVO'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "Crea el código que usan las demás peticiones. Envíela primero.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"{{cdt}}\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Registrar una cuenta de ahorros en dólares → 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "En USD solo se permiten cuentas de ahorros y CDT.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"{{ahorros}}\",\n  \"nombre\": \"Cuenta Joven en dólares\",\n  \"tipo\": \"CUENTA_AHORROS\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 2,\n  \"montoMinimoApertura\": 50,\n  \"moneda\": \"USD\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Registrar una tarjeta de crédito → 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "Con tres productos, el listado de 2 en 2 ya tiene segunda página.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"{{tarjeta}}\",\n  \"nombre\": \"Tarjeta Clásica\",\n  \"tipo\": \"TARJETA_CREDITO\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 28.5,\n  \"montoMinimoApertura\": 0,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Código repetido → 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Explica el motivo', () => pm.expect(pm.response.json().detail).to.include('Ya existe un producto'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "El código del producto es único.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"{{cdt}}\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Tasa mayor que 100 → 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Indica el campo tasaInteresAnual', () => pm.expect(pm.response.json().errores).to.have.property('tasaInteresAnual'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "La tasa va de 0 a 100.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"CDT-INVALIDO\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 100.01,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Tipo que no existe → 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Indica el campo tipo', () => pm.expect(pm.response.json().errores).to.have.property('tipo'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "HIPOTECA no es un tipo de producto del catálogo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"CDT-INVALIDO\",\n  \"nombre\": \"Hipoteca\",\n  \"tipo\": \"HIPOTECA\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cuerpo vacío → 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Indica el campo codigo', () => pm.expect(pm.response.json().errores).to.have.property('codigo'));",
+                      "pm.test('Indica el campo moneda', () => pm.expect(pm.response.json().errores).to.have.property('moneda'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "La respuesta nombra todos los campos obligatorios.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crédito de consumo en dólares → 422",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 422', () => pm.response.to.have.status(422));",
+                      "pm.test('Explica el motivo', () => pm.expect(pm.response.json().detail).to.include('En USD solo se permiten'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos"
+                },
+                "description": "Los datos tienen buen formato, pero incumplen una regla del banco.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"CRE-INVALIDO\",\n  \"nombre\": \"Crédito libre\",\n  \"tipo\": \"CREDITO_CONSUMO\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 20,\n  \"montoMinimoApertura\": 0,\n  \"moneda\": \"USD\",\n  \"estado\": \"ACTIVO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "2. Consultar",
+          "item": [
+            {
+              "name": "Consultar por código → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}"
+                },
+                "description": "La consulta que más se usa. También la hará el microservicio de solicitudes."
+              },
+              "response": []
+            },
+            {
+              "name": "Código que no existe → 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Explica el motivo', () => pm.expect(pm.response.json().detail).to.include('No existe un producto'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "NO-EXISTE"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/NO-EXISTE"
+                },
+                "description": ""
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "3. Listar",
+          "item": [
+            {
+              "name": "Primera página, de 2 en 2 → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "const pagina = pm.response.json();",
+                      "pm.test('Trae 2 como máximo', () => pm.expect(pagina.elementos.length).to.be.at.most(2));",
+                      "pm.test('Todos están activos', () => pagina.elementos.forEach(p => pm.expect(p.estado).to.eql('ACTIVO')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "2"
+                    }
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos?page=0&size=2"
+                },
+                "description": "page empieza en 0. Sin el filtro estado solo salen los activos."
+              },
+              "response": []
+            },
+            {
+              "name": "Página siguiente → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Trae el resto', () => pm.expect(pm.response.json().elementos).to.not.be.empty);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "2"
+                    }
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos?page=1&size=2"
+                },
+                "description": "Para avanzar cambia page; size se mantiene."
+              },
+              "response": []
+            },
+            {
+              "name": "Filtrar por tipo y rango de tasa → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Todos cumplen el filtro', () => pm.response.json().elementos.forEach(p => {",
+                      "    pm.expect(p.tipo).to.eql('CDT');",
+                      "    pm.expect(p.tasaInteresAnual).to.be.within(8, 10);",
+                      "}));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipo",
+                      "value": "CDT"
+                    },
+                    {
+                      "key": "tasaMin",
+                      "value": "8"
+                    },
+                    {
+                      "key": "tasaMax",
+                      "value": "10"
+                    }
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos?tipo=CDT&tasaMin=8&tasaMax=10"
+                },
+                "description": "Los filtros se combinan."
+              },
+              "response": []
+            },
+            {
+              "name": "Página negativa → 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Indica el campo page', () => pm.expect(pm.response.json().errores).to.have.property('page'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "-1"
+                    }
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos?page=-1"
+                },
+                "description": ""
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "4. Actualizar",
+          "item": [
+            {
+              "name": "Cambiar la tasa y el nombre → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Tiene la tasa nueva', () => pm.expect(pm.response.json().tasaInteresAnual).to.eql(10.25));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}"
+                },
+                "description": "El cuerpo no lleva código ni estado: por aquí no se pueden cambiar.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"CDT 360 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 10.25,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Pasarlo a tarjeta de crédito en dólares → 422",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 422', () => pm.response.to.have.status(422));",
+                      "pm.test('Explica el motivo', () => pm.expect(pm.response.json().detail).to.include('En USD solo se permiten'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}"
+                },
+                "description": "La regla de los dólares también se aplica al actualizar.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"TARJETA_CREDITO\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"USD\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "5. Desactivar",
+          "item": [
+            {
+              "name": "Desactivar → 204",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}",
+                    "desactivar"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}/desactivar"
+                },
+                "description": "No borra el producto: lo marca como inactivo."
+              },
+              "response": []
+            },
+            {
+              "name": "Desactivar otra vez → 204",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}",
+                    "desactivar"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}/desactivar"
+                },
+                "description": "Repetirlo no cambia nada."
+              },
+              "response": []
+            },
+            {
+              "name": "Consultar el inactivo → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Está inactivo', () => pm.expect(pm.response.json().estado).to.eql('INACTIVO'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}"
+                },
+                "description": "Sigue existiendo, con estado INACTIVO."
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar el inactivo → 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Explica el motivo', () => pm.expect(pm.response.json().detail).to.include('está inactivo'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos",
+                    "{{cdt}}"
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos/{{cdt}}"
+                },
+                "description": "Un producto inactivo no se puede modificar.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Listar los inactivos → 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Todos están inactivos', () => pm.response.json().elementos.forEach(p => pm.expect(p.estado).to.eql('INACTIVO')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{productosUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "estado",
+                      "value": "INACTIVO"
+                    },
+                    {
+                      "key": "size",
+                      "value": "100"
+                    }
+                  ],
+                  "raw": "{{productosUrl}}/api/v1/productos?estado=INACTIVO&size=100"
+                },
+                "description": ""
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
