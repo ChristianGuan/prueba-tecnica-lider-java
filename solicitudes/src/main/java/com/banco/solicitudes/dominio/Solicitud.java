@@ -34,8 +34,8 @@ public record Solicitud(
 
     /** Queda pendiente si cumple las condiciones del producto; si no, rechazada con el motivo. */
     public static Solicitud crear(String documentoCliente, String codigoProducto, BigDecimal montoInicial,
-                                  Moneda moneda, Optional<ProductoConsultado> producto, Instant ahora) {
-        String motivo = motivoDeRechazo(producto, montoInicial, moneda);
+                                  Moneda moneda, Optional<ProductoConsultado> consultado, Instant ahora) {
+        String motivo = motivoDeRechazo(consultado, montoInicial, moneda);
         EstadoSolicitud estadoInicial = motivo == null ? EstadoSolicitud.PENDIENTE : EstadoSolicitud.RECHAZADA;
         return new Solicitud(UUID.randomUUID(), documentoCliente, codigoProducto, montoInicial, moneda,
                 estadoInicial, motivo, ahora, ahora);
@@ -45,11 +45,11 @@ public record Solicitud(
      * Aprueba la solicitud, o la rechaza si el producto se desactivó después de crearla.
      * El monto y la moneda no se revisan otra vez: se mantienen las condiciones aceptadas al crear.
      */
-    public Solicitud aprobar(Optional<ProductoConsultado> producto, Instant ahora) {
+    public Solicitud aprobar(Optional<ProductoConsultado> consultado, Instant ahora) {
         if (estado != EstadoSolicitud.PENDIENTE) {
             throw new SolicitudNoPendienteException(id, estado);
         }
-        if (producto.isEmpty() || !producto.get().activo()) {
+        if (consultado.isEmpty() || !consultado.get().activo()) {
             return cambiarEstado(EstadoSolicitud.RECHAZADA, PRODUCTO_DESACTIVADO, ahora);
         }
         return cambiarEstado(EstadoSolicitud.APROBADA, null, ahora);
