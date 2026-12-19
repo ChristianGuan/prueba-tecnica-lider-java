@@ -20,6 +20,16 @@
     </properties>
 
     <dependencies>
+        <!-- Spring MVC: recibe las peticiones HTTP -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- Validaciones: @NotBlank, @Size, @DecimalMax... -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
         <!-- Spring Data JPA: convierte objetos en filas y al revés -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

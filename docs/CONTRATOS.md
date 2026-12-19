@@ -29,7 +29,23 @@ Cuerpo para registrar:
 }
 ```
 
-La respuesta agrega `creadoEn` y `actualizadoEn`.
+La respuesta agrega `creadoEn` y `actualizadoEn`. El encabezado `Location` trae la dirección del producto creado.
+
+Respuesta del listado, por ejemplo con `?tipo=CDT&page=1&size=2`:
+
+```json
+{
+  "elementos": [
+    { "codigo": "CDT-003", "...": "los mismos campos de un producto" },
+    { "codigo": "CDT-004", "...": "los mismos campos de un producto" }
+  ],
+  "numero": 1,
+  "tamano": 2,
+  "total": 5
+}
+```
+
+`page` empieza en 0. `size` es 20 si no se envía y 100 como máximo. Los productos salen ordenados por código.
 
 `tipo`: `CUENTA_AHORROS`, `CUENTA_CORRIENTE`, `CDT`, `TARJETA_CREDITO`, `CREDITO_CONSUMO`. `moneda`: `COP`, `USD`. `estado`: `ACTIVO`, `INACTIVO`.
 
@@ -94,13 +110,27 @@ Todas las respuestas de error usan el formato estándar `application/problem+jso
 }
 ```
 
+Los 400 agregan `errores`, con el motivo de cada campo:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Datos inválidos",
+  "status": 400,
+  "detail": "Revise estos campos: tasaInteresAnual",
+  "instance": "/api/v1/productos",
+  "errores": { "tasaInteresAnual": "debe ser menor que o igual a 100" }
+}
+```
+
 | Código | Cuándo |
 |---|---|
-| 400 | Falta un campo o su formato es inválido |
+| 400 | Falta un campo, o su formato o su rango es inválido |
 | 404 | El recurso no existe |
-| 409 | El estado actual no permite la operación |
+| 409 | El estado actual no permite la operación, o alguien cambió el mismo recurso a la vez |
 | 422 | Los datos son válidos, pero incumplen una regla de negocio, como un crédito en USD |
-| 503 | Un servicio del que dependemos no responde |
+| 500 | Un error inesperado. El detalle queda en el log, no en la respuesta |
+| 503 | La base de datos, RabbitMQ o el otro servicio no responden |
 
 ## Evento `producto.desactivado`
 
