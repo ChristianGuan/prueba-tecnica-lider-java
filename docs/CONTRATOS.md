@@ -94,7 +94,7 @@ Solo `GET /api/v1/productos/{codigo}` y, de la respuesta, `estado`, `moneda` y `
 |---|---|
 | 200 | Se aplican las reglas |
 | 404 | El producto no existe: solicitud rechazada |
-| 5xx, tiempo agotado o conexión rechazada | No se sabe: 503 al cliente |
+| Cualquier otra respuesta, datos incompletos, tiempo agotado o conexión rechazada | No se sabe: 503 al cliente |
 
 ## Errores
 
