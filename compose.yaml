@@ -17,5 +17,22 @@ services:
       timeout: 3s
       retries: 10
 
+  solicitudes-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: solicitudes
+      POSTGRES_USER: ${SOLICITUDES_DB_USER}
+      POSTGRES_PASSWORD: ${SOLICITUDES_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - solicitudes-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${SOLICITUDES_DB_USER}", "-d", "solicitudes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   productos-db:
+  solicitudes-db:
