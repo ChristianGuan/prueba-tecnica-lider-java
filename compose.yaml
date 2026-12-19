@@ -1,0 +1,21 @@
+name: prueba-tecnica
+
+services:
+  productos-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: productos
+      POSTGRES_USER: ${PRODUCTOS_DB_USER}
+      POSTGRES_PASSWORD: ${PRODUCTOS_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - productos-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${PRODUCTOS_DB_USER}", "-d", "productos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  productos-db:

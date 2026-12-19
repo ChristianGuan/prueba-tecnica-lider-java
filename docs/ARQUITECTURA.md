@@ -146,7 +146,7 @@ erDiagram
 Restricciones que aplica la base de datos, además del código:
 
 - `productos.codigo` es único. Su índice hace rápida la consulta por código.
-- `CHECK` para el rango de la tasa, el monto mínimo y la regla de productos en USD.
+- `CHECK` para el rango de la tasa y el monto mínimo. La regla de productos en USD está solo en el dominio: es una política del banco que puede cambiar, y así se modifica en un único lugar.
 - Índice único parcial en solicitudes: `(documento_cliente, codigo_producto) WHERE estado = 'PENDIENTE'`. Impide dos pendientes del mismo producto aunque lleguen dos peticiones a la vez.
 
 ## Secuencia: crear una solicitud
