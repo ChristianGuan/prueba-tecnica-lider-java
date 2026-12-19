@@ -25,7 +25,9 @@ public record Solicitud(
     public static final String PRODUCTO_DESACTIVADO = "Producto desactivado";
 
     public Solicitud {
-        if ((estado == EstadoSolicitud.RECHAZADA) != (motivoRechazo != null)) {
+        boolean rechazada = estado == EstadoSolicitud.RECHAZADA;
+        boolean tieneMotivo = motivoRechazo != null;
+        if (rechazada != tieneMotivo) {
             throw new IllegalArgumentException("Solo una solicitud rechazada lleva motivo, y siempre lo lleva");
         }
     }
@@ -34,9 +36,9 @@ public record Solicitud(
     public static Solicitud crear(String documentoCliente, String codigoProducto, BigDecimal montoInicial,
                                   Moneda moneda, Optional<ProductoConsultado> producto, Instant ahora) {
         String motivo = motivoDeRechazo(producto, montoInicial, moneda);
-        EstadoSolicitud estado = motivo == null ? EstadoSolicitud.PENDIENTE : EstadoSolicitud.RECHAZADA;
+        EstadoSolicitud estadoInicial = motivo == null ? EstadoSolicitud.PENDIENTE : EstadoSolicitud.RECHAZADA;
         return new Solicitud(UUID.randomUUID(), documentoCliente, codigoProducto, montoInicial, moneda,
-                estado, motivo, ahora, ahora);
+                estadoInicial, motivo, ahora, ahora);
     }
 
     /**
@@ -47,10 +49,10 @@ public record Solicitud(
         if (estado != EstadoSolicitud.PENDIENTE) {
             throw new SolicitudNoPendienteException(id, estado);
         }
-        boolean sigueActivo = producto.isPresent() && producto.get().activo();
-        return sigueActivo
-                ? cambiarEstado(EstadoSolicitud.APROBADA, null, ahora)
-                : cambiarEstado(EstadoSolicitud.RECHAZADA, PRODUCTO_DESACTIVADO, ahora);
+        if (producto.isEmpty() || !producto.get().activo()) {
+            return cambiarEstado(EstadoSolicitud.RECHAZADA, PRODUCTO_DESACTIVADO, ahora);
+        }
+        return cambiarEstado(EstadoSolicitud.APROBADA, null, ahora);
     }
 
     /** Devuelve el primer motivo que encuentra, o nulo si cumple todo. El orden importa. */
