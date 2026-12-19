@@ -60,6 +60,8 @@ Respuesta del listado, por ejemplo con `?tipo=CDT&page=1&size=2`:
 
 Al aprobar, 409 significa que la solicitud no está pendiente o que el producto ya no está activo. En el segundo caso la solicitud queda `RECHAZADA`.
 
+El listado devuelve un arreglo con las solicitudes del cliente, de la más reciente a la más antigua. Si no tiene, devuelve un arreglo vacío.
+
 Cuerpo para crear:
 
 ```json
@@ -82,7 +84,8 @@ Respuesta de una solicitud rechazada:
   "moneda": "COP",
   "estado": "RECHAZADA",
   "motivoRechazo": "El monto inicial no cubre el monto mínimo de apertura",
-  "creadaEn": "2026-12-19T15:04:05Z"
+  "creadaEn": "2026-12-19T15:04:05Z",
+  "actualizadaEn": "2026-12-19T15:04:05Z"
 }
 ```
 
