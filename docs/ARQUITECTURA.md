@@ -249,6 +249,29 @@ Los servicios no guardan estado en memoria, así que se pueden ejecutar varias i
 - Varias instancias de productos no deben publicar el mismo evento a la vez: se leen con `FOR UPDATE SKIP LOCKED`.
 - La consulta por código es la más usada. El índice único cubre el requisito; una caché es un adicional.
 
+## Patrones de diseño
+
+Los que se usan, y el problema que resuelve cada uno:
+
+| Patrón | Problema que resuelve aquí |
+|---|---|
+| Puertos y adaptadores | Probar las reglas sin base de datos, sin RabbitMQ y sin el otro servicio |
+| Repositorio | El dominio pide y guarda objetos sin conocer SQL ni JPA |
+| DTO | Cambiar el modelo interno sin romper la API |
+| Outbox | No perder el evento si RabbitMQ está caído al desactivar |
+| Consumidor idempotente | El outbox puede entregar el mismo evento más de una vez |
+| Bloqueo optimista | Un asesor aprueba mientras el evento rechaza la misma solicitud |
+
+Los que se descartaron:
+
+| Patrón | Por qué no hace falta |
+|---|---|
+| Saga | No hay una operación repartida entre servicios que haya que deshacer |
+| CQRS | Lecturas y escrituras son pocas y usan el mismo modelo |
+| Event Sourcing | Nadie necesita reconstruir el historial de cambios |
+| Estrategia o fábrica por tipo de producto | Solo una regla depende del tipo, la de los productos en USD: basta una condición |
+| Librería compartida de modelos | Obligaría a publicar los dos servicios a la vez |
+
 ## Estructura del repositorio
 
 ```
