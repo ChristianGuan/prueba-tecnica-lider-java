@@ -8,7 +8,7 @@ En construcción. Por ahora está disponible el diseño:
 - [Arquitectura y diagramas](docs/ARQUITECTURA.md)
 - [Contratos de las API y del evento](docs/CONTRATOS.md)
 - [Registro de decisiones](docs/adr/README.md)
-- [Colección de Postman](docs/postman/catalogo.postman_collection.json), por ahora con la API de productos
+- [Colección de Postman](docs/postman/catalogo.postman_collection.json) con las API de los dos servicios
 
 ## Supuestos
 
