@@ -28,6 +28,15 @@ class ProductoTest {
         assertThat(producto.actualizadoEn()).isEqualTo(HOY);
     }
 
+    @Test
+    @DisplayName("Acepta un nombre de 100 caracteres y rechaza uno de 101")
+    void validaLargoDelNombre() {
+        assertThat(conNombre("a".repeat(100)).nombre()).hasSize(100);
+        assertThatThrownBy(() -> conNombre("a".repeat(101)))
+                .isInstanceOf(ReglaDeNegocioException.class)
+                .hasMessageContaining("100 caracteres");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"0", "100"})
     @DisplayName("CA-03: acepta las tasas exactas de 0 y 100")
@@ -114,6 +123,11 @@ class ProductoTest {
 
     private static Producto cdtEnPesos() {
         return crear(TipoProducto.CDT, "9.5", "1000000", Moneda.COP);
+    }
+
+    private static Producto conNombre(String nombre) {
+        return Producto.registrar("CDT-001", nombre, TipoProducto.CDT, "Depósito a término",
+                new BigDecimal("9.5"), new BigDecimal("1000000"), Moneda.COP, EstadoProducto.ACTIVO, HOY);
     }
 
     private static Producto conTasa(String tasa) {

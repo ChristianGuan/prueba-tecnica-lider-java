@@ -24,6 +24,7 @@ public record Producto(
     public Producto {
         exigir(codigo != null && !codigo.isBlank(), "El código es obligatorio");
         exigir(nombre != null && !nombre.isBlank(), "El nombre es obligatorio");
+        exigir(nombre.length() <= 100, "El nombre no puede exceder 100 caracteres");
         exigir(tipo != null, "El tipo es obligatorio");
         exigir(moneda != null, "La moneda es obligatoria");
         exigir(estado != null, "El estado es obligatorio");
