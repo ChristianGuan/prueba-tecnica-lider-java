@@ -4,6 +4,7 @@ Dos microservicios en Java y Spring Boot: uno administra el catálogo de product
 
 En construcción. Por ahora está disponible el diseño:
 
+- [Requisitos, criterios de aceptación y supuestos](docs/REQUISITOS.md)
 - [Arquitectura y diagramas](docs/ARQUITECTURA.md)
 - [Contratos de las API y del evento](docs/CONTRATOS.md)
 - [Registro de decisiones](docs/adr/README.md)

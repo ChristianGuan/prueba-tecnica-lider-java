@@ -33,6 +33,8 @@ La respuesta agrega `estado`, `creadoEn` y `actualizadoEn`.
 
 `tipo`: `CUENTA_AHORROS`, `CUENTA_CORRIENTE`, `CDT`, `TARJETA_CREDITO`, `CREDITO_CONSUMO`. `moneda`: `COP`, `USD`.
 
+`codigo`: de 3 a 20 letras mayúsculas, números o guiones.
+
 ## API de solicitudes (puerto 8082)
 
 | Método y ruta | Uso | Éxito | Errores |
