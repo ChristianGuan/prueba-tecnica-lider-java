@@ -17,3 +17,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate   # Flyway crea las tablas; Hibernate solo comprueba que coincidan
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:banco}
+    password: ${RABBITMQ_PASSWORD:}
+    publisher-confirm-type: correlated   # RabbitMQ confirma que recibió cada mensaje
+    connection-timeout: 2s
+    channel-rpc-timeout: 2s   # Sin esto, un RabbitMQ congelado nos haría esperar 10 minutos

@@ -37,10 +37,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-/** Recorre el servicio completo: petición HTTP, casos de uso, reglas y PostgreSQL real. */
+/** Recorre el servicio completo: petición HTTP, casos de uso, reglas, PostgreSQL y RabbitMQ reales. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -51,6 +52,10 @@ class ProductosApiTest {
     @Container
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
+
+    @Container
+    @ServiceConnection
+    static RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:4.4.2-management");
 
     @Autowired
     private MockMvc http;
