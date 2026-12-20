@@ -58,7 +58,8 @@ public class ServicioProductos {
     public void desactivar(String codigo) {
         Producto producto = buscar(codigo);
         if (producto.estaActivo()) {
-            Producto inactivo = repositorio.actualizar(producto.desactivar(ahora()));
+            Producto inactivo = producto.desactivar(ahora());
+            repositorio.actualizar(inactivo);
             eventos.productoDesactivado(codigo, inactivo.actualizadoEn());
         }
     }

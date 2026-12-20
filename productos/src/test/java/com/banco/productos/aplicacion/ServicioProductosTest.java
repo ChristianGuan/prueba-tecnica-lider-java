@@ -81,7 +81,6 @@ class ServicioProductosTest {
     @DisplayName("CA-19: desactivar guarda el producto como inactivo y avisa con la misma fecha")
     void desactivar() {
         when(repositorio.buscarPorCodigo("CDT-001")).thenReturn(Optional.of(producto(EstadoProducto.ACTIVO)));
-        when(repositorio.actualizar(any())).thenAnswer(llamada -> llamada.getArgument(0));
 
         servicio.desactivar("CDT-001");
 
