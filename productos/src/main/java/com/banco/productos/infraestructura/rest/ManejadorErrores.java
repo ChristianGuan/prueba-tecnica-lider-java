@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import com.banco.productos.dominio.excepciones.CodigoRepetidoException;
+import com.banco.productos.dominio.excepciones.EventoNoPublicadoException;
 import com.banco.productos.dominio.excepciones.ProductoInactivoException;
 import com.banco.productos.dominio.excepciones.ProductoNoEncontradoException;
 import com.banco.productos.dominio.excepciones.ReglaDeNegocioException;
@@ -47,6 +48,12 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
     }
 
     // Errores técnicos
+
+    @ExceptionHandler(EventoNoPublicadoException.class)
+    ProblemDetail eventoNoPublicado(EventoNoPublicadoException e) {
+        logger.error("RabbitMQ no recibió el evento; el producto sigue activo", e);
+        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Servicio no disponible", e.getMessage());
+    }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ProblemDetail cambioSimultaneo() {

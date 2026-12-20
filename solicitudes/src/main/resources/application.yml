@@ -21,6 +21,19 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate   # Flyway crea las tablas; Hibernate solo comprueba que coincidan
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:banco}
+    password: ${RABBITMQ_PASSWORD:}
+    connection-timeout: 2s
+    listener:
+      simple:
+        default-requeue-rejected: false   # Agotados los intentos, va a la cola de fallidos y no vuelve a la principal
+        retry:   # 5 intentos en unos 15 segundos, por si la base de datos se está reiniciando
+          enabled: true
+          max-attempts: 5
+          initial-interval: 1s
+          multiplier: 2
 
 productos:
   url: ${PRODUCTOS_URL:http://localhost:8081}

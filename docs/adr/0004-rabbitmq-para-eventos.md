@@ -1,6 +1,6 @@
 # 0004. RabbitMQ para el evento de desactivación
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 
@@ -17,5 +17,6 @@ RabbitMQ, con un exchange de tipo topic y una cola durable que pertenece a solic
 
 ## Consecuencias
 
-- Reintentos y cola de fallidos con configuración del propio broker.
+- Reintentos y cola de fallidos con poca configuración.
+- La cola la crea solicitudes al arrancar. Antes de su primer arranque el evento no tendría dónde quedar, pero tampoco habría solicitudes que rechazar.
 - Los mensajes procesados se borran. Si más adelante se necesitara el historial, habría que guardarlo o reconsiderar Kafka.

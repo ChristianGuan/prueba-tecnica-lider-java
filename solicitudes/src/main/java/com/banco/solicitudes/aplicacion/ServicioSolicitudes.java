@@ -58,6 +58,11 @@ public class ServicioSolicitudes {
         return revisada;
     }
 
+    /** Si el aviso llega dos veces, la segunda no encuentra pendientes y no cambia nada. */
+    public int rechazarPendientes(String codigoProducto) {
+        return repositorio.rechazarPendientes(codigoProducto, Solicitud.PRODUCTO_DESACTIVADO, ahora());
+    }
+
     public Solicitud consultar(UUID id) {
         return repositorio.buscarPorId(id).orElseThrow(() -> new SolicitudNoEncontradaException(id));
     }

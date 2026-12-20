@@ -282,14 +282,12 @@ prueba-tecnica/
 │       │   └── infraestructura/
 │       │       ├── rest/         controladores, DTO, manejo de errores
 │       │       ├── persistencia/ entidades JPA y repositorios
-│       │       ├── mensajeria/   publicación en RabbitMQ
-│       │       └── configuracion/
+│       │       └── mensajeria/   publicación en RabbitMQ
 │       └── resources/db/migration/   scripts de Flyway
 └── solicitudes/                  misma estructura
     └── …/infraestructura/
         ├── rest/
         ├── clienteproductos/     adaptador RestClient
         ├── persistencia/
-        ├── mensajeria/           consumidor
-        └── configuracion/
+        └── mensajeria/           consumidor
 ```

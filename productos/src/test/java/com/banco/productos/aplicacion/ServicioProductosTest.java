@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -12,6 +13,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 import com.banco.productos.aplicacion.puertos.FiltroProductos;
+import com.banco.productos.aplicacion.puertos.PublicadorEventos;
 import com.banco.productos.aplicacion.puertos.RepositorioProductos;
 import com.banco.productos.dominio.EstadoProducto;
 import com.banco.productos.dominio.Moneda;
@@ -27,7 +29,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Comprueba los pasos de cada operación con un repositorio simulado, sin base de datos. */
+/** Comprueba los pasos de cada operación. Mockito simula la base de datos y el envío de eventos. */
 @ExtendWith(MockitoExtension.class)
 class ServicioProductosTest {
 
@@ -37,6 +39,9 @@ class ServicioProductosTest {
 
     @Mock
     private RepositorioProductos repositorio;
+
+    @Mock
+    private PublicadorEventos eventos;
 
     @InjectMocks
     private ServicioProductos servicio;
@@ -73,7 +78,7 @@ class ServicioProductosTest {
     }
 
     @Test
-    @DisplayName("Desactivar guarda el producto como inactivo")
+    @DisplayName("CA-19: desactivar guarda el producto como inactivo y avisa con la misma fecha")
     void desactivar() {
         when(repositorio.buscarPorCodigo("CDT-001")).thenReturn(Optional.of(producto(EstadoProducto.ACTIVO)));
 
@@ -83,16 +88,18 @@ class ServicioProductosTest {
         verify(repositorio).actualizar(guardado.capture());
         assertThat(guardado.getValue().estado()).isEqualTo(EstadoProducto.INACTIVO);
         assertThat(guardado.getValue().actualizadoEn()).isAfter(AYER);
+        verify(eventos).productoDesactivado("CDT-001", guardado.getValue().actualizadoEn());
     }
 
     @Test
-    @DisplayName("Desactivar un producto ya inactivo no guarda nada")
+    @DisplayName("Desactivar un producto ya inactivo no guarda nada ni avisa otra vez")
     void desactivarInactivo() {
         when(repositorio.buscarPorCodigo("CDT-001")).thenReturn(Optional.of(producto(EstadoProducto.INACTIVO)));
 
         servicio.desactivar("CDT-001");
 
         verify(repositorio, never()).actualizar(any());
+        verifyNoInteractions(eventos);
     }
 
     private static Producto producto(EstadoProducto estado) {

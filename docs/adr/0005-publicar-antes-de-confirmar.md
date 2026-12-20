@@ -1,6 +1,6 @@
 # 0005. Publicar el evento antes de confirmar la desactivación
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 
@@ -8,7 +8,7 @@ Desactivar implica dos escrituras en sistemas distintos, PostgreSQL y RabbitMQ, 
 
 ## Decisión
 
-Dentro de la transacción se marca el producto como inactivo y se publica el evento, esperando la confirmación de RabbitMQ. Solo entonces se confirma la transacción. Si RabbitMQ no responde, se deshace el cambio y se devuelve 503.
+Dentro de la transacción se marca el producto como inactivo y se publica el evento, esperando la confirmación de RabbitMQ durante 2 segundos como máximo. Solo entonces se confirma la transacción. Si RabbitMQ no responde, se deshace el cambio y se devuelve 503.
 
 ## Alternativas
 
@@ -18,4 +18,5 @@ Dentro de la transacción se marca el producto como inactivo y se publica el eve
 ## Consecuencias
 
 - Con RabbitMQ caído no se puede desactivar, pero el sistema queda coherente y el usuario lo sabe.
-- Queda un caso poco probable: RabbitMQ recibe el evento y después falla la confirmación en PostgreSQL. Se rechazarían solicitudes de un producto que sigue activo. El outbox lo resolvería.
+- La conexión a la base de datos queda ocupada mientras RabbitMQ confirma. Se acepta porque desactivar un producto es poco frecuente y la espera tiene un límite.
+- Queda un caso poco probable: RabbitMQ recibe el evento, pero su confirmación llega tarde o falla después la de PostgreSQL. Se rechazarían solicitudes de un producto que sigue activo. El outbox lo resolvería.

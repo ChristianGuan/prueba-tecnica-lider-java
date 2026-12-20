@@ -154,17 +154,17 @@ No lo pide el documento. Se describe en el README como mejora: reactivar product
 | RF-P2, RNF-1 | Índice único en `codigo` | CA-23 | Hecho |
 | RF-P3 | API de productos | CA-08, CA-09 | Hecho |
 | RF-P4, RN-4 | Estados del producto | CA-06, CA-07 | Hecho |
-| RF-P5 | Estados del producto | CA-08, CA-19 | En curso: falta el evento |
+| RF-P5 | Estados del producto | CA-08, CA-19 | Hecho |
 | RF-S1, RF-C1 | Secuencia de creación, [ADR 0003](adr/0003-rest-sincrono-con-restclient.md) | CA-10 a CA-12 | Hecho |
 | RF-S2 | Estados de la solicitud | CA-16 a CA-18 | Hecho |
 | RF-S3, RF-S4 | API de solicitudes | CA-10, CA-14 | Hecho |
-| RF-C2 | [ADR 0004](adr/0004-rabbitmq-para-eventos.md), [0005](adr/0005-publicar-antes-de-confirmar.md) y [0006](adr/0006-consumidor-idempotente-y-cola-de-fallidos.md) | CA-19 a CA-21 | Pendiente |
+| RF-C2 | [ADR 0004](adr/0004-rabbitmq-para-eventos.md), [0005](adr/0005-publicar-antes-de-confirmar.md) y [0006](adr/0006-consumidor-idempotente-y-cola-de-fallidos.md) | CA-19 a CA-21 | Hecho |
 | RN-5 | Índice único parcial | CA-14, CA-15 | Hecho |
 | RNF-2 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md) | CA-13, CA-18 | Hecho |
 | RNF-3, RT-6 | Docker Compose | CA-22 | Pendiente |
-| RNF-4 | Formato de errores en [CONTRATOS.md](CONTRATOS.md#errores) | CA-04, CA-13 | En curso: falta el 503 de RabbitMQ |
+| RNF-4 | Formato de errores en [CONTRATOS.md](CONTRATOS.md#errores) | CA-04, CA-13, CA-21 | Hecho |
 | RNF-5, EN-3 | `.env.example` | Revisión antes de entregar | Pendiente |
-| RT-1 a RT-5 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md), [0004](adr/0004-rabbitmq-para-eventos.md) y [0007](adr/0007-versiones.md) | Compilación y pruebas | Pendiente |
+| RT-1 a RT-5 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md), [0004](adr/0004-rabbitmq-para-eventos.md) y [0007](adr/0007-versiones.md) | Compilación y pruebas | Hecho |
 | EN-1 | Este repositorio | Revisión antes de entregar | En curso |
 | EN-2 | README | Revisión antes de entregar | Pendiente |
 | EN-4 | [ARQUITECTURA.md](ARQUITECTURA.md) | Revisión antes de entregar | Hecho |

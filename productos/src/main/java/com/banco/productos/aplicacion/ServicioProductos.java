@@ -5,6 +5,7 @@ import java.time.temporal.ChronoUnit;
 
 import com.banco.productos.aplicacion.puertos.FiltroProductos;
 import com.banco.productos.aplicacion.puertos.Pagina;
+import com.banco.productos.aplicacion.puertos.PublicadorEventos;
 import com.banco.productos.aplicacion.puertos.RepositorioProductos;
 import com.banco.productos.dominio.EstadoProducto;
 import com.banco.productos.dominio.Producto;
@@ -17,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ServicioProductos {
 
     private final RepositorioProductos repositorio;
+    private final PublicadorEventos eventos;
 
-    public ServicioProductos(RepositorioProductos repositorio) {
+    public ServicioProductos(RepositorioProductos repositorio, PublicadorEventos eventos) {
         this.repositorio = repositorio;
+        this.eventos = eventos;
     }
 
     @Transactional
@@ -50,11 +53,14 @@ public class ServicioProductos {
         return repositorio.actualizar(actualizado);
     }
 
+    /** Guardar y avisar van juntos: si el evento no sale, el cambio se deshace y el producto sigue activo. */
     @Transactional
     public void desactivar(String codigo) {
         Producto producto = buscar(codigo);
         if (producto.estaActivo()) {
-            repositorio.actualizar(producto.desactivar(ahora()));
+            Producto inactivo = producto.desactivar(ahora());
+            repositorio.actualizar(inactivo);
+            eventos.productoDesactivado(codigo, inactivo.actualizadoEn());
         }
     }
 
