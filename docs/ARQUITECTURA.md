@@ -1,43 +1,12 @@
 # Arquitectura
 
-Estado: propuesta de la fase 1. Las decisiones y sus alternativas están en [adr/](adr/). Los contratos REST y del evento están en [CONTRATOS.md](CONTRATOS.md).
+Las decisiones y sus alternativas están en [adr/](adr/). Los contratos REST y del evento están en [CONTRATOS.md](CONTRATOS.md).
 
 ## Vista general
 
 Dos microservicios independientes, cada uno con su base de datos. Se comunican por REST cuando necesitan una respuesta inmediata y por un evento cuando uno informa de algo que ya ocurrió.
 
-```mermaid
-flowchart LR
-    comercial([Área comercial])
-    cliente([Cliente desde la app])
-    asesor([Asesor])
-
-    subgraph productos[Microservicio de productos]
-        papi[API REST :8081]
-        ppub[Publicador de eventos]
-    end
-    subgraph solicitudes[Microservicio de solicitudes]
-        sapi[API REST :8082]
-        scon[Consumidor de eventos]
-    end
-
-    pdb[(BD productos)]
-    sdb[(BD solicitudes)]
-    mq{{RabbitMQ}}
-    dlq[[Cola de fallidos]]
-
-    comercial --> papi
-    cliente --> sapi
-    asesor --> sapi
-    sapi -- "REST: consultar producto" --> papi
-    papi --> pdb
-    papi --> ppub
-    ppub -- "producto.desactivado" --> mq
-    mq --> scon
-    mq -. "tras agotar reintentos" .-> dlq
-    sapi --> sdb
-    scon --> sdb
-```
+El diagrama está en el [README](../README.md#arquitectura).
 
 ## Responsabilidad de cada microservicio
 
@@ -110,36 +79,7 @@ stateDiagram-v2
 
 ## Modelo de datos
 
-```mermaid
-erDiagram
-    PRODUCTOS {
-        bigint id PK
-        varchar codigo UK "no se modifica"
-        varchar nombre
-        varchar tipo
-        varchar descripcion
-        numeric tasa_interes_anual "entre 0 y 100"
-        numeric monto_minimo_apertura "mayor o igual a 0"
-        varchar moneda "COP o USD"
-        varchar estado
-        timestamptz creado_en
-        timestamptz actualizado_en
-        bigint version "bloqueo optimista"
-    }
-    SOLICITUDES {
-        uuid id PK
-        varchar documento_cliente
-        varchar codigo_producto "referencia lógica, sin llave foránea"
-        numeric monto_inicial
-        varchar moneda
-        varchar estado
-        varchar motivo_rechazo
-        timestamptz creada_en
-        timestamptz actualizada_en
-        bigint version "bloqueo optimista"
-    }
-    PRODUCTOS ||..o{ SOLICITUDES : "referencia entre bases distintas"
-```
+El diagrama está en el [README](../README.md#modelo-de-datos).
 
 `PRODUCTOS` está en la base de productos y `SOLICITUDES` en la de solicitudes. La línea punteada es una relación lógica, no una llave foránea.
 
@@ -151,34 +91,7 @@ Restricciones que aplica la base de datos, además del código:
 
 ## Secuencia: crear una solicitud
 
-```mermaid
-sequenceDiagram
-    actor C as Cliente
-    participant S as Solicitudes
-    participant DS as BD solicitudes
-    participant P as Productos
-
-    C->>S: POST /api/v1/solicitudes
-    S->>S: Validar formato
-    S->>DS: ¿Tiene una pendiente de este producto?
-    alt Ya tiene una pendiente
-        S-->>C: 409 Conflict
-    else No tiene
-        S->>P: GET /api/v1/productos/{codigo}
-        alt Productos no responde o falla
-            S-->>C: 503, intente más tarde (no se guarda nada)
-        else Responde 200 o 404
-            S->>S: Aplicar reglas de negocio
-            alt Cumple las reglas
-                S->>DS: Guardar PENDIENTE
-                S-->>C: 201, estado PENDIENTE
-            else No cumple o el producto no existe
-                S->>DS: Guardar RECHAZADA con el motivo
-                S-->>C: 201, estado RECHAZADA
-            end
-        end
-    end
-```
+El diagrama está en el [README](../README.md#secuencia-crear-una-solicitud).
 
 ## Secuencia: desactivar un producto
 
