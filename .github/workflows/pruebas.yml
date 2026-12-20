@@ -1,0 +1,48 @@
+# Integración continua: GitHub repite las pruebas y la instalación cada vez que se sube un cambio.
+name: Pruebas
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas de ${{ matrix.servicio }}
+    runs-on: ubuntu-latest   # Ya trae Docker, que Testcontainers necesita
+    strategy:
+      fail-fast: false   # Si un servicio falla, el otro termina igual
+      matrix:
+        servicio: [productos, solicitudes]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Correr las pruebas
+        run: mvn -B -ntp test
+        working-directory: ${{ matrix.servicio }}
+      - name: Guardar el reporte de cobertura
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-${{ matrix.servicio }}
+          path: ${{ matrix.servicio }}/target/site/jacoco
+
+  instalacion:
+    name: Instalación con Docker, como en el README
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait
+      - name: Comprobar que los dos servicios responden
+        run: |
+          curl -fsS http://localhost:8081/api/v1/productos
+          curl -fsS 'http://localhost:8082/api/v1/solicitudes?documentoCliente=1'
+          curl -fsS -o /dev/null http://localhost:8081/v3/api-docs
+          curl -fsS -o /dev/null http://localhost:8082/v3/api-docs
+      - name: Mostrar los logs si algo falló
+        if: failure()
+        run: docker compose logs

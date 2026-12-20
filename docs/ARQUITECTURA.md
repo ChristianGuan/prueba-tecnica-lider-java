@@ -182,6 +182,7 @@ prueba-tecnica/
 ├── compose.yaml
 ├── .env.example
 ├── .gitignore
+├── .github/workflows/            integración continua
 ├── docs/
 ├── productos/
 │   ├── Dockerfile
@@ -193,7 +194,7 @@ prueba-tecnica/
 │       │   ├── aplicacion/       casos de uso
 │       │   │   └── puertos/      RepositorioProductos, PublicadorEventos
 │       │   └── infraestructura/
-│       │       ├── rest/         controladores, DTO, manejo de errores
+│       │       ├── rest/         controladores, DTO, manejo de errores, Swagger
 │       │       ├── persistencia/ entidades JPA y repositorios
 │       │       └── mensajeria/   publicación en RabbitMQ
 │       └── resources/db/migration/   scripts de Flyway

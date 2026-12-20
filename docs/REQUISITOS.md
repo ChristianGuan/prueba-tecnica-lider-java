@@ -75,9 +75,9 @@ Antes de que un asesor la revise, el banco retira Cuenta Joven del catálogo. La
 | OP-5 | API Gateway | No se hará |
 | OP-6 | Seguridad con JWT y roles | No se hará; queda como mejora |
 | OP-7 | Identificador de correlación | Si hay tiempo |
-| OP-8 | OpenAPI/Swagger | Si hay tiempo |
-| OP-9 | Testcontainers y JaCoCo | Si hay tiempo |
-| OP-10 | Integración continua | Si hay tiempo |
+| OP-8 | OpenAPI/Swagger | Hecho |
+| OP-9 | Testcontainers y JaCoCo | Hecho |
+| OP-10 | Integración continua | Hecho con GitHub Actions |
 | OP-11 | Frontend en Angular | No se hará |
 
 ## Estados de una solicitud

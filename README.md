@@ -1,5 +1,7 @@
 # Catálogo de productos financieros
 
+[![Pruebas](https://github.com/ChristianGuan/prueba-tecnica-lider-java/actions/workflows/pruebas.yml/badge.svg)](https://github.com/ChristianGuan/prueba-tecnica-lider-java/actions/workflows/pruebas.yml)
+
 Dos microservicios en Java 21 y Spring Boot 3. **Productos** administra el catálogo del banco. **Solicitudes** recibe las solicitudes de apertura de los clientes.
 
 Para instalarlo solo hacen falta Git y Docker: vaya a [Instalación](#3-instalación).
@@ -177,6 +179,8 @@ Si algo falla:
 |---|---|
 | Productos | `http://localhost:8081/api/v1/productos` |
 | Solicitudes | `http://localhost:8082/api/v1/solicitudes` |
+| Swagger de productos | `http://localhost:8081/swagger-ui.html` |
+| Swagger de solicitudes | `http://localhost:8082/swagger-ui.html` |
 | Panel de RabbitMQ | `http://localhost:15672`, con el usuario y la clave de `.env` |
 | Base de datos de productos | `localhost:5433` |
 | Base de datos de solicitudes | `localhost:5434` |
@@ -211,7 +215,19 @@ Cada ejecución debe terminar en `BUILD SUCCESS`. Los mensajes `ERROR` que apare
 
 Las pruebas que simulan la respuesta del otro microservicio están en [CatalogoProductosRestTest](solicitudes/src/test/java/com/banco/solicitudes/infraestructura/clienteproductos/CatalogoProductosRestTest.java): producto encontrado, inexistente, error, demora y servicio apagado.
 
+### Cobertura
+
+Cada ejecución genera un reporte de JaCoCo en `productos/target/site/jacoco/index.html` y `solicitudes/target/site/jacoco/index.html`. Las pruebas ejecutan el 98 % y el 97 % de las líneas. Es una guía para encontrar código sin probar, no una garantía de que no haya errores.
+
+### Integración continua
+
+Cada vez que se sube un cambio, [GitHub Actions](.github/workflows/pruebas.yml) corre estas pruebas y repite la instalación del punto 3 en un equipo limpio. Los reportes de cobertura quedan adjuntos en cada ejecución.
+
 ## 6. Ejemplos de uso
+
+### Con Swagger
+
+Abra el [Swagger de productos](http://localhost:8081/swagger-ui.html) o el [de solicitudes](http://localhost:8082/swagger-ui.html), elija una operación y pulse **Try it out** y **Execute**.
 
 ### Con Postman
 
@@ -258,7 +274,9 @@ Para ver qué pasa cuando productos no responde, ejecute `docker compose stop pr
 | Arquitectura hexagonal | Completo, en los dos servicios |
 | Consumidor que tolera el mismo evento dos veces | Completo. Además, 5 intentos y cola de fallidos |
 | Resiliencia en la llamada entre servicios | Parcial: tiempo máximo de espera, 1 s para conectar y 2 s para leer. Sin reintentos ni circuit breaker |
-| Pruebas de integración y cobertura | Parcial: Testcontainers con PostgreSQL y RabbitMQ. Sin reporte de JaCoCo |
+| Pruebas de integración y cobertura | Completo: Testcontainers con PostgreSQL y RabbitMQ, y reporte de JaCoCo |
+| Documentación con OpenAPI/Swagger | Completo, en los dos servicios |
+| Integración continua | Completo: GitHub Actions corre las pruebas y la instalación |
 
 ## 8. Supuestos y mejoras
 
@@ -277,12 +295,11 @@ En orden de prioridad:
 1. **Seguridad con JWT y roles:** un administrador gestiona productos y un asesor aprueba. Es obligatoria antes de producción.
 2. **Outbox transaccional:** guardar el evento en la misma transacción que el cambio y publicarlo después. Permitiría desactivar productos con RabbitMQ caído. También resolvería un caso poco probable: que el evento salga y el cambio no se guarde.
 3. **Alertas sobre la cola de fallidos:** un mensaje allí son solicitudes que nadie rechazó. Hoy hay que revisarla en el panel.
-4. **Integración continua:** correr las pruebas en cada Pull Request.
-5. **Identificador de correlación:** seguir una operación en los logs de los dos servicios.
-6. **Circuit breaker y reintentos en la llamada a productos:** dejar de insistir mientras esté caído.
-7. **OpenAPI/Swagger:** documentación que se genera a partir del código.
-8. **Caché en la consulta por código:** cuando las mediciones muestren que el índice no alcanza.
-9. **Reactivar productos:** una regla menciona la reactivación, pero no se pide la operación.
-10. **Versión en el contrato del evento:** para cambiarlo sin romper a los consumidores.
-11. **Formato estricto del código de producto:** por ejemplo, solo mayúsculas, números y guiones.
-12. **Migrar a Spring Boot 4:** el soporte gratuito de la línea 3.5 terminó en junio de 2026.
+4. **Identificador de correlación:** seguir una operación en los logs de los dos servicios.
+5. **Circuit breaker y reintentos en la llamada a productos:** dejar de insistir mientras esté caído.
+6. **Caché en la consulta por código:** cuando las mediciones muestren que el índice no alcanza.
+7. **Reactivar productos:** una regla menciona la reactivación, pero no se pide la operación.
+8. **Versión en el contrato del evento:** para cambiarlo sin romper a los consumidores.
+9. **Formato estricto del código de producto:** por ejemplo, solo mayúsculas, números y guiones.
+10. **Apagar Swagger en producción:** hoy está siempre encendido, para facilitar la revisión.
+11. **Migrar a Spring Boot 4:** el soporte gratuito de la línea 3.5 terminó en junio de 2026.
