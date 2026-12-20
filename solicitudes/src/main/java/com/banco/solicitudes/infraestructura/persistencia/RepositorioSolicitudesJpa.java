@@ -1,5 +1,6 @@
 package com.banco.solicitudes.infraestructura.persistencia;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,6 +50,12 @@ class RepositorioSolicitudesJpa implements RepositorioSolicitudes {
         }
         entidad.copiarCambios(solicitud);
         return jpa.saveAndFlush(entidad).aDominio();
+    }
+
+    @Override
+    @Transactional
+    public int rechazarPendientes(String codigoProducto, String motivo, Instant ahora) {
+        return jpa.rechazarPendientes(codigoProducto, motivo, ahora);
     }
 
     @Override

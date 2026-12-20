@@ -3,6 +3,7 @@ package com.banco.solicitudes.aplicacion;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -119,6 +120,14 @@ class ServicioSolicitudesTest {
         assertThatThrownBy(() -> servicio.aprobar(aprobada.id())).isInstanceOf(SolicitudNoPendienteException.class);
 
         verify(repositorio, never()).actualizar(any());
+    }
+
+    @Test
+    @DisplayName("CA-19: rechaza las pendientes del producto con el motivo que pide el banco")
+    void rechazarPendientes() {
+        when(repositorio.rechazarPendientes(eq("CDT-001"), eq("Producto desactivado"), any())).thenReturn(3);
+
+        assertThat(servicio.rechazarPendientes("CDT-001")).isEqualTo(3);
     }
 
     private Solicitud guardada(Solicitud solicitud) {

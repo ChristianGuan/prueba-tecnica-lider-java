@@ -48,8 +48,11 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-/** Recorre el servicio completo con PostgreSQL real. Solo las respuestas de productos son simuladas. */
-@SpringBootTest
+/**
+ * Recorre el servicio completo con PostgreSQL real. Solo las respuestas de productos son simuladas.
+ * No escucha eventos: eso se prueba en EventoProductoDesactivadoTest.
+ */
+@SpringBootTest(properties = "spring.rabbitmq.listener.simple.auto-startup=false")
 @AutoConfigureMockMvc
 @Testcontainers
 class SolicitudesApiTest {

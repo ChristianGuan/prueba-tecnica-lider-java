@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,7 +23,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.OptimisticLockingFailureException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -49,9 +49,6 @@ class RepositorioSolicitudesJpaTest {
 
     @Autowired
     private EntityManager memoria;
-
-    @Autowired
-    private JdbcTemplate sql;
 
     @Test
     @DisplayName("CA-10: guarda una solicitud y la recupera por su identificador")
@@ -127,7 +124,7 @@ class RepositorioSolicitudesJpaTest {
     @DisplayName("Una aprobación no pisa un rechazo guardado antes")
     void noPisaUnRechazoAnterior() {
         Solicitud leidaPorElAsesor = repositorio.registrar(solicitud(MARTA, "CDT-001", ACTIVO, HOY));
-        rechazarPorFuera(leidaPorElAsesor);
+        repositorio.rechazarPendientes("CDT-001", "Producto desactivado", MANANA);
         memoria.clear();
 
         assertThatThrownBy(() -> repositorio.actualizar(leidaPorElAsesor.aprobar(ACTIVO, MANANA)))
@@ -140,19 +137,34 @@ class RepositorioSolicitudesJpaTest {
     void noPisaUnRechazoSimultaneo() {
         Solicitud leidaPorElAsesor = repositorio.registrar(solicitud(MARTA, "CDT-001", ACTIVO, HOY));
         // Sin limpiar la memoria, JPA todavía cree que está pendiente: solo la versión descubre el cambio.
-        rechazarPorFuera(leidaPorElAsesor);
+        repositorio.rechazarPendientes("CDT-001", "Producto desactivado", MANANA);
 
         assertThatThrownBy(() -> repositorio.actualizar(leidaPorElAsesor.aprobar(ACTIVO, MANANA)))
                 .isInstanceOf(OptimisticLockingFailureException.class);
     }
 
-    /** Cambia la fila directamente con SQL, como lo hará el evento. */
-    private void rechazarPorFuera(Solicitud solicitud) {
-        sql.update("""
-                UPDATE solicitudes
-                SET estado = 'RECHAZADA', motivo_rechazo = 'Producto desactivado', version = version + 1
-                WHERE id = ?
-                """, solicitud.id());
+    @Test
+    @DisplayName("CA-19: rechaza todas las pendientes del producto y no toca las demás")
+    void rechazaPendientes() {
+        Solicitud deMarta = repositorio.registrar(solicitud(MARTA, "CDT-001", ACTIVO, HOY));
+        Solicitud deLuisa = repositorio.registrar(solicitud(LUISA, "CDT-001", ACTIVO, HOY));
+        Solicitud deOtroProducto = repositorio.registrar(solicitud(MARTA, "AHO-001", ACTIVO, HOY));
+        Solicitud aprobada = repositorio.actualizar(
+                repositorio.registrar(solicitud("3030303030", "CDT-001", ACTIVO, HOY)).aprobar(ACTIVO, HOY));
+
+        int cambiadas = repositorio.rechazarPendientes("CDT-001", "Producto desactivado", MANANA);
+        memoria.clear();
+
+        assertThat(cambiadas).isEqualTo(2);
+        for (Solicitud pendiente : List.of(deMarta, deLuisa)) {
+            Solicitud guardada = repositorio.buscarPorId(pendiente.id()).orElseThrow();
+            assertThat(guardada.estado()).isEqualTo(EstadoSolicitud.RECHAZADA);
+            assertThat(guardada.motivoRechazo()).isEqualTo("Producto desactivado");
+            assertThat(guardada.creadaEn()).isEqualTo(HOY);
+            assertThat(guardada.actualizadaEn()).isEqualTo(MANANA);
+        }
+        assertThat(repositorio.buscarPorId(deOtroProducto.id())).contains(deOtroProducto);
+        assertThat(repositorio.buscarPorId(aprobada.id())).contains(aprobada);
     }
 
     private static Solicitud solicitud(String documento, String codigo, Optional<ProductoConsultado> producto,
