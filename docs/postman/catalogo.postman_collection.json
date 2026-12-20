@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Catálogo de productos financieros",
-    "description": "Necesita los dos servicios encendidos. El número al final de cada nombre es el código HTTP esperado.\n\n- **1. Camino feliz:** la historia completa en 10 pasos. Envíelos en orden.\n- **2. Errores esperados:** lo que el sistema rechaza y cómo lo explica, agrupado por código HTTP. Envíe primero la carpeta 0.\n\n**Para ver el 503:** apague un servicio a propósito.\n\n- Sin productos, crear o aprobar una solicitud responde 503 y no guarda nada.\n- Sin RabbitMQ, desactivar un producto responde 503 y el producto sigue activo.",
+    "description": "Necesita los dos servicios encendidos. El número al final de cada nombre es el código HTTP esperado.\n\n- **1. Camino feliz:** la historia completa en 10 pasos. Envíelos en orden.\n- **2. Preparar los ejemplos:** crea los datos que usan las carpetas 3 y 4. Envíela una vez antes de ellas.\n- **3. Solicitudes rechazadas:** responden 201 porque la solicitud sí se guarda. Queda en estado RECHAZADA, con su motivo.\n- **4. Errores:** responden 4xx y no guardan ni cambian nada. Están agrupados por código HTTP.\n\n**Para ver el 503:** apague un servicio a propósito.\n\n- Sin productos, crear o aprobar una solicitud responde 503 y no guarda nada.\n- Sin RabbitMQ, desactivar un producto responde 503 y el producto sigue activo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -46,7 +46,11 @@
       "value": "3020304050"
     },
     {
-      "key": "solicitud",
+      "key": "otroCliente",
+      "value": "4020304050"
+    },
+    {
+      "key": "solicitudAprobada",
       "value": ""
     }
   ],
@@ -496,360 +500,442 @@
       ]
     },
     {
-      "name": "2. Errores esperados",
-      "description": "Agrupados por código HTTP.",
+      "name": "2. Preparar los ejemplos",
+      "description": "Crea los datos que usan las carpetas 3 y 4. Envíela una vez, en orden.",
       "item": [
         {
-          "name": "0. Preparar los datos",
-          "item": [
+          "name": "Un CDT activo → 201",
+          "event": [
             {
-              "name": "Un CDT activo → 201",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "// Datos nuevos cada vez, para poder repetir la carpeta.",
-                      "const sufijo = Date.now().toString().slice(-8);",
-                      "pm.collectionVariables.set('cdtActivo', 'ACT-' + sufijo);",
-                      "pm.collectionVariables.set('cdtInactivo', 'INA-' + sufijo);",
-                      "pm.collectionVariables.set('cliente', '30' + sufijo);"
-                    ]
-                  }
-                },
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda ACTIVO', () => pm.expect(pm.response.json().estado).to.eql('ACTIVO'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{productosUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "productos"
-                  ],
-                  "raw": "{{productosUrl}}/api/v1/productos"
-                },
-                "description": "Envíe esta carpeta primero.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"codigo\": \"{{cdtActivo}}\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Datos nuevos cada vez, para poder repetir la carpeta.",
+                  "const sufijo = Date.now().toString().slice(-8);",
+                  "pm.collectionVariables.set('cdtActivo', 'ACT-' + sufijo);",
+                  "pm.collectionVariables.set('cdtInactivo', 'INA-' + sufijo);",
+                  "pm.collectionVariables.set('cliente', '30' + sufijo);",
+                  "pm.collectionVariables.set('otroCliente', '40' + sufijo);"
+                ]
+              }
             },
             {
-              "name": "Un CDT inactivo → 201",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda INACTIVO', () => pm.expect(pm.response.json().estado).to.eql('INACTIVO'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{productosUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "productos"
-                  ],
-                  "raw": "{{productosUrl}}/api/v1/productos"
-                },
-                "description": "",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"codigo\": \"{{cdtInactivo}}\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"INACTIVO\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Una solicitud pendiente → 201",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda PENDIENTE', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE'));",
-                      "pm.collectionVariables.set('solicitud', pm.response.json().id);"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
-                },
-                "description": "",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"documentoCliente\": \"{{cliente}}\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda ACTIVO', () => pm.expect(pm.response.json().estado).to.eql('ACTIVO'));"
+                ]
+              }
             }
-          ]
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ],
+              "raw": "{{productosUrl}}/api/v1/productos"
+            },
+            "description": "Envíela primero: crea los datos que usan las demás.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{cdtActivo}}\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
-          "name": "201: la solicitud se guarda, pero rechazada",
-          "description": "No es un error de la API: la solicitud se registró y su motivo queda guardado. Se informa el primer problema que aparece.",
-          "item": [
+          "name": "Un CDT inactivo → 201",
+          "event": [
             {
-              "name": "El producto no existe → 201",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
-                      "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('El producto no existe'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
-                },
-                "description": "",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"documentoCliente\": \"{{cliente}}\",\n  \"codigoProducto\": \"NO-EXISTE\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "El producto está inactivo → 201",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
-                      "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('El producto está inactivo'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
-                },
-                "description": "",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"documentoCliente\": \"{{cliente}}\",\n  \"codigoProducto\": \"{{cdtInactivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Otra moneda → 201",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
-                      "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('La moneda no coincide con la del producto'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
-                },
-                "description": "El CDT es en pesos. La moneda se revisa antes que el monto.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"documentoCliente\": \"{{cliente}}-2\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"USD\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "No alcanza el monto mínimo → 201",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                      "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
-                      "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('El monto inicial no cubre el monto mínimo de apertura'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
-                },
-                "description": "Le falta un centavo.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"documentoCliente\": \"{{cliente}}-2\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 999999.99,\n  \"moneda\": \"COP\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda INACTIVO', () => pm.expect(pm.response.json().estado).to.eql('INACTIVO'));"
+                ]
+              }
             }
-          ]
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ],
+              "raw": "{{productosUrl}}/api/v1/productos"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{cdtInactivo}}\",\n  \"nombre\": \"CDT 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Ejemplo de la colección\",\n  \"tasaInteresAnual\": 9.5,\n  \"montoMinimoApertura\": 1000000,\n  \"moneda\": \"COP\",\n  \"estado\": \"INACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
+        {
+          "name": "Una solicitud que se queda pendiente → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda PENDIENTE', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoCliente\": \"{{cliente}}\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Otra solicitud, de otro cliente → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda PENDIENTE', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE'));",
+                  "pm.collectionVariables.set('solicitudAprobada', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoCliente\": \"{{otroCliente}}\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Aprobar esa otra solicitud → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Queda APROBADA', () => pm.expect(pm.response.json().estado).to.eql('APROBADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudAprobada}}",
+                "aprobar"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitudAprobada}}/aprobar"
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Solicitudes rechazadas",
+      "description": "No son errores de la API. La petición es correcta y la solicitud se guarda, pero no cumple una condición: queda RECHAZADA, con su motivo. Se informa el primer problema que aparece.",
+      "item": [
+        {
+          "name": "El producto no existe → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
+                  "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('El producto no existe'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoCliente\": \"{{otroCliente}}\",\n  \"codigoProducto\": \"NO-EXISTE\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "El producto está inactivo → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
+                  "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('El producto está inactivo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoCliente\": \"{{otroCliente}}\",\n  \"codigoProducto\": \"{{cdtInactivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Otra moneda → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
+                  "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('La moneda no coincide con la del producto'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
+            },
+            "description": "El CDT es en pesos. La moneda se revisa antes que el monto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoCliente\": \"{{otroCliente}}\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 1500000,\n  \"moneda\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "No alcanza el monto mínimo → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
+                  "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('El monto inicial no cubre el monto mínimo de apertura'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{solicitudesUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ],
+              "raw": "{{solicitudesUrl}}/api/v1/solicitudes"
+            },
+            "description": "Le falta un centavo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoCliente\": \"{{otroCliente}}\",\n  \"codigoProducto\": \"{{cdtActivo}}\",\n  \"montoInicial\": 999999.99,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Errores",
+      "description": "La petición no se puede cumplir: no se guarda ni se cambia nada. Agrupados por código HTTP.",
+      "item": [
         {
           "name": "400: los datos están mal escritos",
           "description": "No se guarda nada. La respuesta indica el campo.",
@@ -1334,41 +1420,7 @@
               "response": []
             },
             {
-              "name": "Preparar: aprobar la pendiente → 200",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Queda APROBADA', () => pm.expect(pm.response.json().estado).to.eql('APROBADA'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes",
-                    "{{solicitud}}",
-                    "aprobar"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitud}}/aprobar"
-                },
-                "description": ""
-              },
-              "response": []
-            },
-            {
-              "name": "Solicitud: aprobarla otra vez → 409",
+              "name": "Solicitud: aprobar una que ya está aprobada → 409",
               "event": [
                 {
                   "listen": "test",
@@ -1392,10 +1444,10 @@
                     "api",
                     "v1",
                     "solicitudes",
-                    "{{solicitud}}",
+                    "{{solicitudAprobada}}",
                     "aprobar"
                   ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitud}}/aprobar"
+                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitudAprobada}}/aprobar"
                 },
                 "description": ""
               },
