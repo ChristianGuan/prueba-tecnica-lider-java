@@ -1,6 +1,6 @@
 # 0007. Java 21 y Spring Boot 3.5
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 

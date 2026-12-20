@@ -1,6 +1,6 @@
 # 0001. Dos microservicios, cada uno con su base de datos
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 
