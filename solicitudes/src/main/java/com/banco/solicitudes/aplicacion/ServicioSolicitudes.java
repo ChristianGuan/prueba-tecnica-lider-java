@@ -37,6 +37,7 @@ public class ServicioSolicitudes {
 
     /** Si productos no responde, la consulta lanza un error y no se guarda nada. */
     public Solicitud crear(String documentoCliente, String codigoProducto, BigDecimal montoInicial, Moneda moneda) {
+        // RN-5: no puede tener dos pendientes del mismo producto. El índice único cubre dos peticiones simultáneas
         if (repositorio.existePendiente(documentoCliente, codigoProducto)) {
             throw new SolicitudRepetidaException(codigoProducto);
         }
