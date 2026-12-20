@@ -1655,7 +1655,50 @@
                   ],
                   "raw": "{{productosUrl}}/api/v1/productos/{{cdtSolicitado}}/desactivar"
                 },
-                "description": "Va al servicio de productos."
+                "description": "Va al servicio de productos, que publica el evento en RabbitMQ."
+              },
+              "response": []
+            },
+            {
+              "name": "El evento la rechazó → 200",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "setTimeout(() => {}, 500);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
+                      "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('Producto desactivado'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "host": [
+                    "{{solicitudesUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "solicitudes",
+                    "{{solicitudId}}"
+                  ],
+                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitudId}}"
+                },
+                "description": "Nadie la tocó en este servicio: la rechazó el evento. Espera medio segundo antes de consultarla."
               },
               "response": []
             },
@@ -1688,41 +1731,7 @@
                   ],
                   "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitudId}}/aprobar"
                 },
-                "description": "No se aprueba una solicitud de un producto desactivado."
-              },
-              "response": []
-            },
-            {
-              "name": "La solicitud quedó rechazada → 200",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('Responde 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Queda RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));",
-                      "pm.test('Guarda el motivo', () => pm.expect(pm.response.json().motivoRechazo).to.eql('Producto desactivado'));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "host": [
-                    "{{solicitudesUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "solicitudes",
-                    "{{solicitudId}}"
-                  ],
-                  "raw": "{{solicitudesUrl}}/api/v1/solicitudes/{{solicitudId}}"
-                },
-                "description": ""
+                "description": "Ya está rechazada, así que no se puede aprobar."
               },
               "response": []
             }

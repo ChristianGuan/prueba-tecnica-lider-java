@@ -1,6 +1,6 @@
 # 0006. Consumidor idempotente, reintentos limitados y cola de fallidos
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 
@@ -13,11 +13,11 @@ El consumidor ejecuta una sola actualización:
 ```sql
 UPDATE solicitudes
 SET estado = 'RECHAZADA', motivo_rechazo = 'Producto desactivado',
-    actualizada_en = now(), version = version + 1
-WHERE codigo_producto = :codigo AND estado = 'PENDIENTE'
+    actualizada_en = :ahora, version = version + 1
+WHERE codigo_producto = :codigoProducto AND estado = 'PENDIENTE'
 ```
 
-Si falla, se reintenta un número limitado de veces. Después, el mensaje pasa a la cola de fallidos.
+Si falla, se intenta hasta 5 veces en unos 15 segundos, lo que tarda en reiniciarse una base de datos. Después, el mensaje pasa a la cola de fallidos.
 
 ## Por qué cada condición
 
