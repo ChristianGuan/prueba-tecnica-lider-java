@@ -1,6 +1,6 @@
 # 0003. Validar el producto por REST con RestClient
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 

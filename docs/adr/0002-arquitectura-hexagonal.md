@@ -1,6 +1,6 @@
 # 0002. Arquitectura hexagonal, aplicada con moderación
 
-Estado: propuesta · 2026-12-19
+Estado: aceptada · 2026-12-20
 
 ## Contexto
 
