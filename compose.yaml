@@ -1,18 +1,63 @@
 name: prueba-tecnica
 
 services:
+  productos:
+    build: ./productos
+    environment:
+      PRODUCTOS_DB_URL: jdbc:postgresql://productos-db:5432/productos
+      PRODUCTOS_DB_USER: ${PRODUCTOS_DB_USER}
+      PRODUCTOS_DB_PASSWORD: ${PRODUCTOS_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    ports:
+      - "8081:8081"
+    depends_on:
+      productos-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:   # Una consulta real: comprueba a la vez el servicio y su base de datos
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8081/api/v1/productos?size=1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  solicitudes:
+    build: ./solicitudes
+    environment:
+      SOLICITUDES_DB_URL: jdbc:postgresql://solicitudes-db:5432/solicitudes
+      SOLICITUDES_DB_USER: ${SOLICITUDES_DB_USER}
+      SOLICITUDES_DB_PASSWORD: ${SOLICITUDES_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      PRODUCTOS_URL: http://productos:8081   # Dentro de Docker, cada servicio se llama por su nombre
+    ports:
+      - "8082:8082"
+    depends_on:
+      solicitudes-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:   # Una consulta real: comprueba a la vez el servicio y su base de datos
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8082/api/v1/solicitudes?documentoCliente=0"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
   productos-db:
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: productos
       POSTGRES_USER: ${PRODUCTOS_DB_USER}
-      POSTGRES_PASSWORD: ${PRODUCTOS_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${PRODUCTOS_DB_PASSWORD:?copie .env.example como .env}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - productos-db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${PRODUCTOS_DB_USER}", "-d", "productos"]
+    healthcheck:   # Con -h no responde hasta que termina la primera configuración
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${PRODUCTOS_DB_USER}", "-d", "productos"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -22,13 +67,13 @@ services:
     environment:
       POSTGRES_DB: solicitudes
       POSTGRES_USER: ${SOLICITUDES_DB_USER}
-      POSTGRES_PASSWORD: ${SOLICITUDES_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${SOLICITUDES_DB_PASSWORD:?copie .env.example como .env}
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
       - solicitudes-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${SOLICITUDES_DB_USER}", "-d", "solicitudes"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${SOLICITUDES_DB_USER}", "-d", "solicitudes"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -38,7 +83,7 @@ services:
     hostname: rabbitmq   # RabbitMQ guarda sus datos con este nombre; si cambia, no los encuentra
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?copie .env.example como .env}
     ports:
       - "127.0.0.1:5672:5672"
       - "127.0.0.1:15672:15672"   # Panel web
