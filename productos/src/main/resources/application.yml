@@ -24,3 +24,6 @@ spring:
     publisher-confirm-type: correlated   # RabbitMQ confirma que recibió cada mensaje
     connection-timeout: 2s
     channel-rpc-timeout: 2s   # Sin esto, un RabbitMQ congelado nos haría esperar 10 minutos
+
+springdoc:
+  default-produces-media-type: application/json   # Formato que muestra Swagger en las respuestas

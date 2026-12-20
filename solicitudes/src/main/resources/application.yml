@@ -37,3 +37,6 @@ spring:
 
 productos:
   url: ${PRODUCTOS_URL:http://localhost:8081}
+
+springdoc:
+  default-produces-media-type: application/json   # Formato que muestra Swagger en las respuestas

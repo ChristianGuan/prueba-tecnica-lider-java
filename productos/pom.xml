@@ -56,6 +56,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
+        <!-- Swagger: página para ver y probar la API, generada desde los controladores -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.10.2</version>
+        </dependency>
 
         <!-- JUnit 5, AssertJ y Mockito -->
         <dependency>
