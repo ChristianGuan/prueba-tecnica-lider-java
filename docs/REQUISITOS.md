@@ -163,8 +163,8 @@ No lo pide el documento. Se describe en el README como mejora: reactivar product
 | RNF-2 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md) | CA-13, CA-18 | Hecho |
 | RNF-3, RT-6 | Docker Compose | CA-22 | Pendiente |
 | RNF-4 | Formato de errores en [CONTRATOS.md](CONTRATOS.md#errores) | CA-04, CA-13, CA-21 | Hecho |
-| RNF-5, EN-3 | `.env.example` | Revisión antes de entregar | Pendiente |
+| RNF-5, EN-3 | `.env.example` | Revisión antes de entregar | Hecho |
 | RT-1 a RT-5 | [ADR 0003](adr/0003-rest-sincrono-con-restclient.md), [0004](adr/0004-rabbitmq-para-eventos.md) y [0007](adr/0007-versiones.md) | Compilación y pruebas | Hecho |
 | EN-1 | Este repositorio | Revisión antes de entregar | En curso |
-| EN-2 | README | Revisión antes de entregar | Pendiente |
-| EN-4 | [ARQUITECTURA.md](ARQUITECTURA.md) | Revisión antes de entregar | Hecho |
+| EN-2 | [README](../README.md) | Revisión antes de entregar | Hecho |
+| EN-4 | [README](../README.md#arquitectura) | Revisión antes de entregar | Hecho |
