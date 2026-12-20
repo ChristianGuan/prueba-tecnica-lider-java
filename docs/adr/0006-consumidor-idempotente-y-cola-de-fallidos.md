@@ -12,7 +12,7 @@ El consumidor ejecuta una sola actualización:
 
 ```sql
 UPDATE solicitudes
-SET estado = 'RECHAZADA', motivo_rechazo = 'producto desactivado',
+SET estado = 'RECHAZADA', motivo_rechazo = 'Producto desactivado',
     actualizada_en = now(), version = version + 1
 WHERE codigo_producto = :codigo AND estado = 'PENDIENTE'
 ```

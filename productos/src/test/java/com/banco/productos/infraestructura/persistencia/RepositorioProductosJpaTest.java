@@ -9,11 +9,11 @@ import java.util.List;
 
 import com.banco.productos.aplicacion.puertos.FiltroProductos;
 import com.banco.productos.aplicacion.puertos.Pagina;
-import com.banco.productos.dominio.CodigoRepetidoException;
 import com.banco.productos.dominio.EstadoProducto;
 import com.banco.productos.dominio.Moneda;
 import com.banco.productos.dominio.Producto;
 import com.banco.productos.dominio.TipoProducto;
+import com.banco.productos.dominio.excepciones.CodigoRepetidoException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

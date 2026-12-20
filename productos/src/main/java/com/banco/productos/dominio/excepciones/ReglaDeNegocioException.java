@@ -1,4 +1,4 @@
-package com.banco.productos.dominio;
+package com.banco.productos.dominio.excepciones;
 
 /** Los datos incumplen una regla del banco. */
 public class ReglaDeNegocioException extends RuntimeException {

@@ -8,7 +8,7 @@ import com.banco.productos.aplicacion.puertos.Pagina;
 import com.banco.productos.aplicacion.puertos.RepositorioProductos;
 import com.banco.productos.dominio.EstadoProducto;
 import com.banco.productos.dominio.Producto;
-import com.banco.productos.dominio.ProductoNoEncontradoException;
+import com.banco.productos.dominio.excepciones.ProductoNoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

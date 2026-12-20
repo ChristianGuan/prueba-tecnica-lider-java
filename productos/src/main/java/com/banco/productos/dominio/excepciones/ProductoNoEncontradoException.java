@@ -1,4 +1,4 @@
-package com.banco.productos.dominio;
+package com.banco.productos.dominio.excepciones;
 
 /** No hay ningún producto con ese código. */
 public class ProductoNoEncontradoException extends RuntimeException {

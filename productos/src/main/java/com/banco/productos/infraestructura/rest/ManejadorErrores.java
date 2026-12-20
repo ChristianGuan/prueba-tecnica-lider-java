@@ -3,10 +3,10 @@ package com.banco.productos.infraestructura.rest;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com.banco.productos.dominio.CodigoRepetidoException;
-import com.banco.productos.dominio.ProductoInactivoException;
-import com.banco.productos.dominio.ProductoNoEncontradoException;
-import com.banco.productos.dominio.ReglaDeNegocioException;
+import com.banco.productos.dominio.excepciones.CodigoRepetidoException;
+import com.banco.productos.dominio.excepciones.ProductoInactivoException;
+import com.banco.productos.dominio.excepciones.ProductoNoEncontradoException;
+import com.banco.productos.dominio.excepciones.ReglaDeNegocioException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataAccessResourceFailureException;

@@ -1,4 +1,4 @@
-package com.banco.productos.dominio;
+package com.banco.productos.dominio.excepciones;
 
 /** Ya existe un producto con ese código. */
 public class CodigoRepetidoException extends RuntimeException {

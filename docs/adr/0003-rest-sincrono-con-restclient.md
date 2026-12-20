@@ -20,4 +20,5 @@ Solicitudes llama a productos con `RestClient`, al crear y otra vez al aprobar. 
 
 - `RestClient` ya viene con Spring MVC: no hay dependencias nuevas.
 - Si productos está caído, no se pueden crear ni aprobar solicitudes.
+- Solicitudes no abre una transacción mientras espera la respuesta: si productos está lento, no se agotan las conexiones a la base de datos.
 - Revalidar al aprobar cierra la ventana de la consistencia eventual, a cambio de una llamada más.
