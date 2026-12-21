@@ -296,10 +296,12 @@ En orden de prioridad:
 2. **Outbox transaccional:** guardar el evento en la misma transacción que el cambio y publicarlo después. Permitiría desactivar productos con RabbitMQ caído. También resolvería un caso poco probable: que el evento salga y el cambio no se guarde.
 3. **Alertas sobre la cola de fallidos:** un mensaje allí son solicitudes que nadie rechazó. Hoy hay que revisarla en el panel.
 4. **Identificador de correlación:** seguir una operación en los logs de los dos servicios.
-5. **Circuit breaker y reintentos en la llamada a productos:** dejar de insistir mientras esté caído.
-6. **Caché en la consulta por código:** cuando las mediciones muestren que el índice no alcanza.
-7. **Reactivar productos:** una regla menciona la reactivación, pero no se pide la operación.
-8. **Versión en el contrato del evento:** para cambiarlo sin romper a los consumidores.
-9. **Formato estricto del código de producto:** por ejemplo, solo mayúsculas, números y guiones.
-10. **Apagar Swagger en producción:** hoy está siempre encendido, para facilitar la revisión.
-11. **Migrar a Spring Boot 4:** el soporte gratuito de la línea 3.5 terminó en junio de 2026.
+5. **Exigir que GitHub Actions pase antes de integrar a `main`:** hoy avisa, pero no bloquea. Se activa en las reglas de protección de la rama.
+6. **Cobertura mínima:** que GitHub Actions falle si la cobertura baja de un límite, con la meta `check` de JaCoCo. Hoy el reporte solo informa.
+7. **Circuit breaker y reintentos en la llamada a productos:** dejar de insistir mientras esté caído.
+8. **Caché en la consulta por código:** cuando las mediciones muestren que el índice no alcanza.
+9. **Reactivar productos:** una regla menciona la reactivación, pero no se pide la operación.
+10. **Versión en el contrato del evento:** para cambiarlo sin romper a los consumidores.
+11. **Formato estricto del código de producto:** por ejemplo, solo mayúsculas, números y guiones.
+12. **Apagar Swagger en producción:** hoy está siempre encendido, para facilitar la revisión.
+13. **Migrar a Spring Boot 4:** el soporte gratuito de la línea 3.5 terminó en junio de 2026.
